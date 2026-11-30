@@ -155,26 +155,18 @@ extension SuggestionWindow {
         layoutSubviews(ghost: ghostMode)
         displayIfNeeded()
 
-        if appearing {
-            // A quick fade so the suggestion doesn't pop; repositions don't re-fade.
-            alphaValue = 0
-            orderFrontRegardless()
-            onVisibilityChange?()
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.09
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                animator().alphaValue = 1
-            }
-        } else if fadingOut {
-            // Caught mid-fade-out: retarget the alpha animation back to opaque.
-            // On the flag, not on alpha: a hide() earlier in this same pass still
-            // reads 1.0 here (AppKit steps alpha on later frames), and its
-            // completion is already cancelled — skipping this left the window
-            // ordered in at 0. A plain reposition animates nothing.
+        // Present new and replacement suggestions at full opacity immediately.
+        // A zero-duration animator update also supersedes any in-flight hide
+        // animation; its completion is invalidated by hideGeneration above.
+        if appearing || fadingOut {
             fadingOut = false
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.06
+                ctx.duration = 0
                 animator().alphaValue = 1
+            }
+            if appearing {
+                orderFrontRegardless()
+                onVisibilityChange?()
             }
         }
     }

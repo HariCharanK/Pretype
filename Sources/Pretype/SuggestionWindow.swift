@@ -370,7 +370,7 @@ final class SuggestionWindow: OverlayPanel {
         hideGeneration += 1
         let gen = hideGeneration
         fadingOut = true
-        // Symmetric to the 0.09 s fade-in: dismissal melts instead of popping.
+        // Dismissal fades out; a replacement immediately restores full opacity.
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.12
             ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)

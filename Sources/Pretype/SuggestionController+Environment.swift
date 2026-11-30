@@ -61,7 +61,7 @@ extension SuggestionController {
         /// Run on the main queue once the current event callback has returned
         /// — the key tap's hop before anything that reads AX.
         var hop: (@escaping @MainActor () -> Void) -> Void
-        /// The wait before a completion query starts (`Settings.debounceMs`).
+        /// Scheduling hook before a completion query starts; production does not debounce.
         var debounce: () async -> Void
         /// The Screen Recording grant (`ScreenContext.hasPermission`).
         var screenRecordingAllowed: () -> Bool
@@ -122,7 +122,7 @@ extension SuggestionController {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) { MainActor.assumeIsolated(work) }
                 },
                 hop: { work in DispatchQueue.main.async { MainActor.assumeIsolated(work) } },
-                debounce: { try? await Task.sleep(for: .milliseconds(Settings.debounceMs)) },
+                debounce: {},
                 screenRecordingAllowed: { ScreenContext.hasPermission },
                 networkUnmetered: { await ModelStorage.isNetworkUnmetered() },
                 captureScreen: {

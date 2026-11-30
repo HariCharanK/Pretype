@@ -578,12 +578,6 @@ enum Settings {
         return autoModelID != next && mlxModelID == autoModelID ? next : nil
     }
 
-    /// Wait after a keystroke before querying. Replayed typing (lognormal
-    /// gaps, median 190 ms): 120 → 60 ms cut pause→ghost p50 by 55–76 ms
-    /// across E4B/E2B/Qwen3.5 for +12–18% engine work — most gaps clear
-    /// 120 ms anyway, so the old value mostly added latency.
-    static let debounceMs = 60
-
     /// "Auto" mode: Style and Length follow `ModelCatalog.recommended(for:)` for
     /// the selected model (and re-apply on model switch), instead of the user
     /// tuning them by hand. On by default.
