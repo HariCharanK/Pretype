@@ -231,19 +231,16 @@ final class SuggestionWindow: OverlayPanel {
         // not assign `appearance` itself, or a nil cache (no Screen Recording)
         // would clobber the AX-derived verdict on every keystroke.
         backgroundProbe.refresh(near: caretRect) { [weak self] in self?.resolveAppearance() }
-        // The host's own font, family included, when we have it: the ghost then
-        // reads as the field's next word instead of a system-font impostor
-        // pasted over a monospace editor, and its metrics land the baseline
-        // exactly. Otherwise infer the size from the caret height over a typical
-        // line-height ratio (1.30, not 1.18 — 1.18 oversized the ghost, which
-        // read as "floating too high"). One value drives text size AND the
-        // vertical anchors below, so all modes line up the same way everywhere.
+        // Prefer the host font. When AX exposes only a caret line box, use
+        // the system font's actual line metrics instead of a fixed 1.30 ratio.
         if let font = lastHost.font, (6...96).contains(font.pointSize) {
             lineFont = font.pointSize
             ghostFont = font
         } else {
-            lineFont = max(11, min(34, caretRect.height / 1.30))
-            ghostFont = .systemFont(ofSize: min(30, max(11, lineFont.rounded())))
+            let reference = NSFont.systemFont(ofSize: 100)
+            let lineRatio = (reference.ascender - reference.descender + reference.leading) / 100
+            lineFont = max(11, min(34, caretRect.height / lineRatio))
+            ghostFont = .systemFont(ofSize: lineFont)
         }
 
         // Inline vs pill is decided per placement, not per setting: the ghost
@@ -264,13 +261,7 @@ final class SuggestionWindow: OverlayPanel {
                 // back a pixel too wide for its own window and be ellipsized —
                 // which is the exact thing this trim exists to prevent.
                 let room = max(0, (inlineRoom(at: caretRect, rtl: ghostRTL) ?? 0) - 2)
-                // A new user's ghost carries the accept keycap when the line
-                // has room for it and at least a word; otherwise the words win.
-                let keycapWidth = Stats.tutorsAccept ? ceil(ghostKeycap().size().width) : 0
-                var fitted = keycapWidth > 0
-                    ? Self.fittingPrefix(of: s, font: ghostFont, width: room - keycapWidth) : ""
-                ghostShowsKeycap = !fitted.isEmpty
-                if fitted.isEmpty { fitted = Self.fittingPrefix(of: s, font: ghostFont, width: room) }
+                let fitted = Self.fittingPrefix(of: s, font: ghostFont, width: room)
                 if fitted.isEmpty || (!trimToLine && fitted != s) {
                     ghostMode = false   // not even one word (or not all of it) — the pill says it in full
                 } else {
@@ -514,10 +505,6 @@ final class SuggestionWindow: OverlayPanel {
     /// Set by `pillSize`: a pill that actually wrapped gets a little more
     /// vertical padding than a one-line capsule.
     var pillPadV: CGFloat = 4
-
-    /// Whether the ghost currently on screen carries the accept keycap — kept
-    /// for `advance`, which re-renders the remainder in place.
-    var ghostShowsKeycap = false
 
     /// See `logTone`.
     var lastToneLog = ""

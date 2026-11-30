@@ -115,16 +115,6 @@ extension SuggestionWindow {
     }
 
     func ghostAttributes(dim: CGFloat) -> [NSAttributedString.Key: Any] {
-        // Both semantic, so they resolve together at draw time against the
-        // window's appearance (see resolveAppearance) and can never disagree:
-        // the paper tone is by definition the label tone's opposite. The ghost
-        // has no backdrop, so that opposite becomes a soft halo — an outline
-        // separating it from whatever the host draws underneath, where the old
-        // window-background tone was a gray smudge over the glyph edges.
-        let halo = NSShadow()
-        halo.shadowColor = Self.dynamicAlpha(.textBackgroundColor, 0.4)
-        halo.shadowBlurRadius = 2.5
-        halo.shadowOffset = .zero
         // Single line, ellipsized when the window can't fit the tail. An RTL
         // ghost hangs off the caret on its right edge, so it has to be laid out
         // right-aligned in its own writing direction — left-aligned it would
@@ -138,7 +128,6 @@ extension SuggestionWindow {
         return [
             .font: ghostFont,
             .foregroundColor: Self.dynamicAlpha(.labelColor, ghostStrength(dim)),
-            .shadow: halo,
             .paragraphStyle: paragraph,
         ]
     }

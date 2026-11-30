@@ -341,25 +341,13 @@ extension SuggestionWindow {
         return result
     }
 
-    /// The accept keycap that trails a new user's inline ghost: a small key
-    /// dimmed to the ghost's own strength, so it reads as part of the offer
-    /// rather than as UI stuck onto the user's text.
-    func ghostKeycap() -> NSAttributedString {
-        let out = NSMutableAttributedString(attributedString: ghostString("  ", dim: 1))
-        out.append(Self.keycap(Settings.hotkeyStyle.label, size: max(8, (ghostFont.pointSize * 0.7).rounded()),
-                               beside: ghostFont, strength: min(1, ghostStrength(1) / 0.7)))
-        return out
-    }
-
-    /// Ghost text with the ⇥-acceptable chunk (same split the controller uses)
-    /// a step brighter than the tail, so what one Tab takes is visible at a glance.
+    /// A uniform gray continuation, without inline controls or decorations.
     func suggestionGhost(_ s: String) -> NSAttributedString {
         let head = SuggestionController.firstWordChunk(of: s)
         let result = NSMutableAttributedString(attributedString: ghostString(head, dim: 1))
         ghostHeadWidth = ceil(result.size().width)
         let tail = String(s.dropFirst(head.count))
-        if !tail.isEmpty { result.append(ghostString(tail, dim: 0.72)) }
-        if ghostShowsKeycap { result.append(ghostKeycap()) }
+        if !tail.isEmpty { result.append(ghostString(tail, dim: 1)) }
         return result
     }
 }
